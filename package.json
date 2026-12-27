@@ -94,15 +94,15 @@
     "publish": {
       "provider": "github",
       "owner": "Piotr-Pie",
-      "repo": "ostoja"
+      "repo": "Ostoja"
     }
   },
   "engines": {
     "node": ">=24"
   },
-  "homepage": "https://github.com/Piotr-Pie/ostoja",
+  "homepage": "https://github.com/Piotr-Pie/Ostoja",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Piotr-Pie/ostoja.git"
+    "url": "git+https://github.com/Piotr-Pie/Ostoja.git"
   }
 }
