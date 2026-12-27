@@ -72,7 +72,7 @@ Pełna lista adresów jest w plikach [`zrodla.js`](src/main/zrodla.js) i [`masko
 
 ## Czego nie potrafi
 
-- **Netflix, Spotify, Tidal, Apple Music i Deezer nie zagrają**, bo wymagają płatnej licencji DRM. Ich utwory można zapisać na liście, ale nie odtworzyć.
+- **Netflix, Spotify, Tidal, Apple Music i Deezer nie zagrają**, bo potrzebują modułu Widevine (DRM), którego ta wersja nie ma. Ich utwory można zapisać na liście, ale nie odtworzyć.
 - Nie ma jeszcze menedżera haseł, synchronizacji między urządzeniami ani dodatków z Chrome Web Store.
 - Stare pliki `.doc` i `.ppt` otwiera w programie systemowym. Nie tłumaczy arkuszy ani skanów bez warstwy tekstowej.
 - Obraz HEVC działa, gdy obsługuje go karta graficzna. Dźwięku AC-3 nie odtwarza.
