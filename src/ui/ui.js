@@ -307,7 +307,8 @@ function rysujWykres() {
 
 // ---- wiadomości z programu ----
 most.na('stan', (s) => { S = s; if (globalThis.PANELE) rysuj(); });
-most.na('panel', (n) => { if (n !== 'pobrane' || panel !== 'pobrane') otworzPanel(n); });
+most.na('panel', (n) => otworzPanel(n));
+most.na('pobieranie', (wazne) => { if (!panel || (wazne && panel !== 'pobrane')) otworzPanel('pobrane'); else if (panel !== 'pobrane') komunikat('Plik jest w panelu Pobrane'); });
 most.na('panel-pokaz', (n) => { if (panel !== n) otworzPanel(n); });
 most.na('narzedzie', ({ panel: n, ...d }) => otworzPanel(n, d));
 most.na('zakladka', () => gwiazdka());

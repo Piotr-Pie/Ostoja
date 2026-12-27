@@ -10,6 +10,6 @@ async function rysuj() {
     ...(d.zdarzenia.length ? [el('h2', { textContent: 'Co zatrzymaliśmy' }), ...d.zdarzenia.slice(0, 60).map((z) => el('div', { className: 'ust' }, el('div', {}, z.tekst, el('p', { textContent: `${z.strona || ''}, ${kiedy(z.czas)}` }))))] : []),
     el('p', { className: 'cichy', style: 'margin-top:28px', textContent: 'Ten przegląd łapie znane programy szpiegujące i typowe ślady włamania. Nie zastępuje antywirusa: nowy keylogger może się ukryć przed każdym programem.' }));
 }
-const start = () => zajety($('#start'), 'Sprawdzam…', async () => { await os('przegladUruchom'); await rysuj(); });
+const start = () => zajety($('#start'), 'Sprawdzam…', async () => { if (!$('#lista .punkt')) $('#lista').replaceChildren(el('p', { className: 'cichy', textContent: 'Trwa pierwszy przegląd. To może potrwać do minuty.' })); await os('przegladUruchom'); await rysuj(); });
 $('#start').onclick = start;
 rysuj().then(async () => { const d = await os('przeglad'); if (!d.czas) start(); });

@@ -1,6 +1,6 @@
 'use strict';
 const { contextBridge, ipcRenderer } = require('electron');
-const KANALY = ['stan', 'cel', 'dymek', 'panel', 'panel-pokaz', 'narzedzie', 'zakladka', 'postep-jezyka', 'szukaj', 'do-paska', 'znaleziono', 'komunikat', 'karta-zmieniona', 'strona-aktywna'];
+const KANALY = ['stan', 'pobieranie', 'cel', 'dymek', 'panel', 'panel-pokaz', 'narzedzie', 'zakladka', 'postep-jezyka', 'szukaj', 'do-paska', 'znaleziono', 'komunikat', 'karta-zmieniona', 'strona-aktywna'];
 contextBridge.exposeInMainWorld('most', {
   polecenie: (co, arg) => ipcRenderer.send('polecenie', co, arg),
   podpowiedzi: (t) => ipcRenderer.invoke('podpowiedzi', t),

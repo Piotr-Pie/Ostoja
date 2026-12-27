@@ -7,6 +7,13 @@ const { WYSZUKIWARKI, YT } = require('./dane');
 const { MARKI } = require('./marki');
 const { wykryj } = require('./tlumacz');
 const kontakty = require('./kontakty');
+
+// Cofa do ostatniej zwykłej strony: omija ostrzeżenia i adres, który je wywołał.
+function wrocBezpiecznie(k) {
+  const h = k.wc.navigationHistory, zla = k.sprawa?.url;
+  for (let i = h.getActiveIndex() - 1; i >= 0; i--) { const u = h.getEntryAtIndex(i)?.url; if (u && u !== zla && !/^ostoja:\/\/(zablokowana|bez-https|blad)\//.test(u)) return h.goToIndex(i); }
+  k.idz('ostoja://nowa/');
+}
 const zeSieci = (u) => /^https?:/.test(u || '');
 
 function kanaly(prog) {
@@ -66,7 +73,7 @@ function kanaly(prog) {
       start: () => ({ prywatne: okno.prywatne, czeste: okno.prywatne ? [] : dane.czeste(), zakladki: dane.zakladki.pasek().zakladki.slice(0, 8), licznik: prog.licznik, szukarka: WYSZUKIWARKI[dane.ustawienia.wyszukiwarka]?.nazwa, listy: ochrona.daty, zadania: okno.prywatne ? [] : prog.zadania.otwarte().filter((z) => z.termin && z.termin < Date.now() + 864e5).slice(0, 4) }),
       idz: () => k.idz(dane.naAdres(String(arg))), historia: () => dane.historia(String(arg || '')), usunHistorie: () => dane.usunZHistorii(String(arg)), wyczyscHistorie: () => dane.wyczyscHistorie(),
       wyczysc: async () => { dane.wyczyscHistorie(); await okno.ses.clearData(); }, sprawa: () => k.sprawa,
-      wroc: () => { const h = k.wc.navigationHistory; if (h.canGoBack()) h.goBack(); else k.idz('ostoja://nowa/'); }, ponow: () => k.sprawa && k.idz(k.sprawa.url),
+      wroc: () => wrocBezpiecznie(k), ponow: () => k.sprawa && k.idz(k.sprawa.url),
       mimoWszystko: () => { const s = k.sprawa; if (!s) return; if (strona === 'zablokowana') ochrona.przepusc(s.host); else if (strona === 'bez-https') prog.bezHttps.add(s.host); else return; k.idz(s.url); },
     };
     return wykonaj(() => (p[co] || prog.narzedzia.czynnosci(okno, k)[co])?.(arg), co);
@@ -78,7 +85,7 @@ function kanaly(prog) {
       program: () => prog.dokumenty.wProgramie(d, okno), karta: () => okno.podgladDoKarty(), okno: () => okno.podgladDoOkna(), zamknij: () => (k.wPodgladzie ? okno.zamknijPodglad() : k.zamknij()),
       // Tylko publiczny adres i tylko po kliknięciu: serwer Microsoftu sam pobiera wtedy plik.
       bezKonta: () => { if (!d.url || d.prywatne) throw new Error('Ten dokument nie ma publicznego adresu.'); okno.zamknijPodglad(); okno.nowaKarta({ url: `https://view.officeapps.live.com/op/view.aspx?src=${encodeURIComponent(d.url)}` }); },
-      edytuj: async () => { const w = await prog.chmura.edytuj(arg, d, okno); if (w.recznie) { await prog.dokumenty.zapisz(d, okno); okno.zamknijPodglad(); okno.nowaKarta({ url: w.recznie }); okno.pokazPobieranie(); okno.doUi('komunikat', 'Przeciągnij plik z panelu Pobrane na tę stronę'); return; } if (k.wPodgladzie) okno.zamknijPodglad(); if (/^https:/.test(w.url)) okno.nowaKarta({ url: w.url }); },
+      edytuj: async () => { const w = await prog.chmura.edytuj(arg, d, okno); if (w.recznie) { await prog.dokumenty.zapisz(d, okno); okno.zamknijPodglad(); okno.nowaKarta({ url: w.recznie }); okno.pokazPobieranie(true); okno.doUi('komunikat', 'Przeciągnij plik z panelu Pobrane na tę stronę'); return; } if (k.wPodgladzie) okno.zamknijPodglad(); if (/^https:/.test(w.url)) okno.nowaKarta({ url: w.url }); },
       jezyki: () => prog.tlumacz.jezyki(), wykryj: () => wykryj(String(arg).slice(0, 4000)), tlumacz: () => prog.tlumacz.tlumacz(arg.teksty.map(String), arg.z, arg.na, !!arg.html),
     };
     if (!Object.hasOwn(p, co)) throw new Error('Brak dostępu'); return p[co]();

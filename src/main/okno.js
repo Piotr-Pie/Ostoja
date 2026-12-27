@@ -194,7 +194,8 @@ class Okno {
     if (this.aktywna.url === 'ostoja://nowa/') this.aktywna.idz(url); else this.nowaKarta({ url });
   }
   doPaska() { this.ui.webContents.focus(); this.doUi('do-paska'); }
-  pokazPobieranie() { this.doUi('panel', 'pobrane'); }
+  // Nie zabieramy panelu, z którego ktoś korzysta, chyba że plik czeka na decyzję.
+  pokazPobieranie(wazne = false) { this.doUi('pobieranie', wazne); }
 
   // ---- equalizer ----
   eqOdswiez() { for (const k of this.karty) this.eqKarta(k); }

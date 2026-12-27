@@ -30,7 +30,7 @@ module.exports = function uruchom({ strony = {}, zestaw }) {
     const t = {
       port, czekaj, az, prog: globalThis.prog,
       adres: (p, h = 'strona.proba.test') => `http://${h}${p}`,
-      async ok(nazwa, f) { const s = Date.now(); try { const w = await f(); console.log(`OK    ${nazwa}${w !== undefined && w !== true ? ' -> ' + (typeof w === 'string' ? w : JSON.stringify(w)) : ''} (${Date.now() - s} ms)`); } catch (e) { zle++; console.log(`BŁĄD  ${nazwa}: ${e.message}`); zglos(nazwa, e.message); } },
+      async ok(nazwa, f, limit = 100e3) { const s = Date.now(); if (process.env.GITHUB_ACTIONS) fs.writeFileSync('postep.txt', nazwa); try { const w = await Promise.race([Promise.resolve().then(f), czekaj(limit).then(() => { throw new Error(`test nie skończył się w ${limit / 1000} s, adres karty: ${globalThis.prog?.okna[0]?.aktywna?.url}`); })]); console.log(`OK    ${nazwa}${w !== undefined && w !== true ? ' -> ' + (typeof w === 'string' ? w : JSON.stringify(w)) : ''} (${Date.now() - s} ms)`); } catch (e) { zle++; console.log(`BŁĄD  ${nazwa}: ${e.message}`); zglos(nazwa, e.message); } },
       rowne(a, b, o = '') { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${o} jest ${JSON.stringify(a)}, miało być ${JSON.stringify(b)}`); },
       ui: (o, kod) => o.ui.webContents.executeJavaScript(kod, true),
       js: (o, kod) => o.aktywna.wc.executeJavaScript(kod, true),

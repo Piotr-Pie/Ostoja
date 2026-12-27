@@ -76,7 +76,7 @@ class Pobieranie {
       else if (p.stan !== 'anulowane') { p.stan = 'blad'; p.blad = 'Połączenie przerwane'; }
       this.zmiana(); this.pchnij();
     });
-    karta?.okno.pokazPobieranie();
+    karta?.okno.pokazPobieranie(ryzyko);
     this.pchnij(); this.zmiana();
   }
 

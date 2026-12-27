@@ -49,7 +49,12 @@ jobs:
       - run: npx electron --lang=pl test/funkcje.js
         if: ${{ !cancelled() }}
         timeout-minutes: 8
+      - name: Ostatni rozpoczęty test
+        if: failure()
+        shell: bash
+        run: echo "::error title=ostatni test::$(cat postep.txt)"
       - run: npm run instalator
         if: ${{ !cancelled() }}
       - uses: actions/upload-artifact@v7
         with: { name: instalator, path: dist/*-instalator.exe, retention-days: 14 }
+        if: ${{ !cancelled() }}
