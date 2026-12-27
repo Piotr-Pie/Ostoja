@@ -117,6 +117,8 @@ test('przegląd systemu: czysty komputer i ślady włamania', () => {
   assert.deepEqual(ocenSystem(czysty).filter((x) => x.stan !== 'ok'), []);
   const zly = { procesy: [{ nazwa: 'x', plik: 'C:\\Users\\a\\AppData\\Local\\Temp\\x.exe', podpis: { stan: 'NotSigned' } }, { nazwa: 'AnyDesk', plik: 'C:\\AnyDesk.exe' }], auto: [{ nazwa: 'upd', plik: 'C:\\Windows\\System32\\wscript.exe', polecenie: 'wscript.exe C:\\Users\\a\\AppData\\x.vbs' }], proxy: { wl: 1, serwer: '127.0.0.1:8080' }, hosts: ['185.1.2.3 www.mbank.pl'], certyfikaty: [], defender: { jest: true, naZywo: false } };
   const s = Object.fromEntries(ocenSystem(zly).map((x) => [x.id, x.stan])); assert.deepEqual([s.procesy, s.pulpit, s.autostart, s.proxy, s.hosts, s.antywirus], ['uwaga', 'uwaga', 'uwaga', 'uwaga', 'zle', 'uwaga']); assert.ok(SKRYPT.length > 100);
+  // PowerShell 5.1 potrafi oddać linię pliku jako obiekt z polem value.
+  assert.equal(ocenSystem({ ...czysty, hosts: [{ value: '6.6.6.6 mbank.pl', PSPath: 'x' }, { value: '127.0.0.1 localhost' }] }).find((x) => x.id === 'hosts').stan, 'zle');
 });
 test('chmura: logowanie z PKCE, wysłanie pliku, odświeżenie i odłączenie', async () => {
   const wyslane = []; const siec = async (url, o) => { wyslane.push({ url, ...o }); const j = url.includes('token') ? { access_token: 'D' + wyslane.length, refresh_token: 'O', expires_in: 3600 } : { webViewLink: 'https://docs.google.com/x', webUrl: 'https://onedrive.live.com/x' }; return { ok: true, status: 200, text: async () => JSON.stringify(j) }; };
