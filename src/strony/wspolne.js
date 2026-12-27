@@ -1,0 +1,16 @@
+'use strict';
+const $ = (s, o = document) => o.querySelector(s);
+const el = (tag, wl = {}, ...d) => { const e = Object.assign(document.createElement(tag), wl); e.append(...d.filter((x) => x != null && x !== '')); return e; };
+const data = (ms) => (ms ? new Date(ms).toLocaleString('pl-PL', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : 'brak');
+const liczba = (n) => n.toLocaleString('pl-PL');
+const rozmiar = (b) => (b >= 1e9 ? (b / 1e9).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) + ' GB' : b >= 1e6 ? Math.round(b / 1e6) + ' MB' : Math.max(1, Math.round(b / 1e3)) + ' KB');
+const kiedy = (t) => { const d = new Date(t), dz = new Date(); dz.setHours(0, 0, 0, 0); const r = Math.floor((new Date(t).setHours(0, 0, 0, 0) - dz) / 864e5 + 0.1); return (r === 0 ? 'dziś' : r === 1 ? 'jutro' : r === -1 ? 'wczoraj' : d.toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })) + ' ' + d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }); };
+const przycisk = (t, f, k = '') => el('button', { type: 'button', className: k, textContent: t, onclick: f });
+let dymekZ;
+const powiedz = (t) => { const d = $('#dymek') || document.body.appendChild(el('div', { id: 'dymek', role: 'status' })); d.textContent = t; void d.offsetWidth; d.classList.add('wid'); clearTimeout(dymekZ); dymekZ = setTimeout(() => d.classList.remove('wid'), 3200); };
+const os = async (co, arg) => { try { return await ostoja(co, arg); } catch (e) { powiedz(e.message.replace(/^.*?Error: /, '')); throw e; } };
+const zajety = async (b, t, f) => { const s = b.textContent; b.disabled = true; b.textContent = t; try { return await f(); } catch { return undefined; } finally { b.disabled = false; b.textContent = s; } };
+const napewno = (t, f, k = '') => { const b = przycisk(t, () => { if (b.dataset.p) { delete b.dataset.p; b.textContent = t; return f(b); } b.dataset.p = 1; b.textContent = 'Na pewno?'; setTimeout(() => { if (b.dataset.p) { delete b.dataset.p; b.textContent = t; } }, 3000); }, k); return b; };
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return u; } };
+const obrazek = (z) => { const lit = () => el('i', { className: 'lit', textContent: (host(z.url)[0] || '?').toUpperCase() }); if (!z.ikona) return lit(); const i = el('img', { className: 'obraz', src: z.ikona, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' }); i.onerror = () => i.replaceWith(lit()); return i; };
+const wpis = (h, usun, czas) => { const w = el('div', { className: 'wpis' }, czas ? el('time', { textContent: czas }) : null, el('a', { href: h.url, title: h.url }, el('span', { textContent: h.tytul || h.url }), el('small', { textContent: h.host || new URL(h.url).host })), el('button', { textContent: 'Usuń', ariaLabel: `Usuń ${h.tytul || h.url}`, onclick: async () => { await usun(h.url); w.remove(); } })); return w; };

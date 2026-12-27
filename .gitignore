@@ -1,0 +1,7 @@
+node_modules/
+dist/
+listy/
+listy-wydanie/
+biblioteki/
+zasoby/chmura.json
+*.log

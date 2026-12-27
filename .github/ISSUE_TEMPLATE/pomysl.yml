@@ -1,0 +1,6 @@
+name: Pomysł
+description: Propozycja nowej funkcji
+labels: [pomysł]
+body:
+  - { type: textarea, id: potrzeba, attributes: { label: "Jaki problem to rozwiąże?" }, validations: { required: true } }
+  - { type: textarea, id: pomysl, attributes: { label: "Jak to sobie wyobrażasz?" } }

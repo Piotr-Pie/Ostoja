@@ -1,0 +1,26 @@
+# Nowe wydanie: podnieś "version" w package.json, a potem wypchnij znacznik v0.1.0.
+name: Wydanie
+on:
+  push: { tags: ["v*"] }
+permissions: { contents: write }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci
+      - name: Znacznik zgodny z wersją
+        shell: bash
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run instalator
+      - run: npm test
+      - name: Publikacja
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cd dist
+          { echo "Pobierz plik \`$(ls *-instalator.exe)\` i uruchom go."; echo; echo "SHA-256:"; echo '```'; sha256sum *-instalator.exe; echo '```'; } > opis.md
+          gh release create "$GITHUB_REF_NAME" *-instalator.exe *-instalator.exe.blockmap latest.yml --title "Ostoja ${GITHUB_REF_NAME#v} (beta)" --notes-file opis.md --generate-notes

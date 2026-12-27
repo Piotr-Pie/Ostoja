@@ -1,0 +1,47 @@
+name: Testy
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+concurrency: { group: "testy-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run przygotuj
+      - run: npm test
+      - run: sudo apt-get update && sudo apt-get install -y xvfb ffmpeg pulseaudio poppler-utils
+      - run: sudo chown root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - run: test/uruchom.sh ochrona
+        env: { LIMIT: 240 }
+      - run: test/uruchom.sh funkcje
+        env: { LIMIT: 400 }
+      - run: test/uruchom.sh dokumenty
+        env: { LIMIT: 400 }
+      - run: test/uruchom.sh dzwiek
+        env: { LIMIT: 120 }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env: { OSTOJA_BEZ_AKTUALIZACJI: 1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run przygotuj
+      - run: npm test
+      - run: npx electron --lang=pl test/ochrona.js
+        timeout-minutes: 5
+      - run: npx electron --lang=pl test/start.js
+        timeout-minutes: 5
+      - run: npx electron --lang=pl test/funkcje.js
+        timeout-minutes: 8
+      - run: npm run instalator
+      - uses: actions/upload-artifact@v7
+        with: { name: instalator, path: dist/*-instalator.exe, retention-days: 14 }

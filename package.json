@@ -1,0 +1,108 @@
+{
+  "name": "ostoja",
+  "productName": "Ostoja",
+  "version": "0.1.0",
+  "description": "Przeglądarka, która ostrzega przed oszustwami. Z equalizerem, tłumaczem i podglądem dokumentów.",
+  "author": "Autorzy Ostoi",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "main": "src/main/index.js",
+  "devDependencies": {
+    "@aiden0z/pptx-renderer": "^1.4.0",
+    "@cantoo/fontkit": "^2.0.12",
+    "@cantoo/pdf-lib": "^2.11.1",
+    "docx-preview": "^0.4.1",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "jszip": "^3.10.2",
+    "pdfjs-dist": "^6.5.438",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "dependencies": {
+    "@browsermt/bergamot-translator": "^0.4.9",
+    "@ghostery/adblocker-electron": "^2.20.3",
+    "electron-updater": "^6.8.11",
+    "tldts": "^7.6.10"
+  },
+  "scripts": {
+    "start": "electron .",
+    "biblioteki": "node skrypty/biblioteki.js",
+    "listy": "node skrypty/pobierz-listy.js",
+    "przygotuj": "npm run biblioteki && npm run listy",
+    "test": "node --test test/jednostki.js",
+    "test:okno": "test/uruchom.sh ochrona && test/uruchom.sh funkcje && test/uruchom.sh dokumenty && test/uruchom.sh dzwiek && test/uruchom.sh kodeki && test/uruchom.sh start",
+    "instalator": "npm run biblioteki && node skrypty/pobierz-listy.js --wydanie && electron-builder --win nsis --x64 --publish never"
+  },
+  "build": {
+    "appId": "pl.ostoja.przegladarka",
+    "productName": "Ostoja",
+    "directories": {
+      "output": "dist",
+      "buildResources": "zasoby"
+    },
+    "files": [
+      "src/**/*",
+      "biblioteki/**/*",
+      "zasoby/ikona.png",
+      "zasoby/czcionki/**/*",
+      "zasoby/chmura.json",
+      "package.json",
+      "LICENSE",
+      "!**/*.map",
+      "!**/*.d.ts",
+      "!**/*.d.cts",
+      "!node_modules/@ghostery/*/dist/esm/**",
+      "!node_modules/**/{test,tests,src}/**"
+    ],
+    "extraResources": [
+      {
+        "from": "listy-wydanie",
+        "to": "listy"
+      }
+    ],
+    "electronLanguages": [
+      "pl",
+      "en-US"
+    ],
+    "asar": true,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "win": {
+      "icon": "zasoby/ikona.png",
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "runAfterFinish": true,
+      "artifactName": "Ostoja-${version}-instalator.${ext}",
+      "installerLanguages": [
+        "pl_PL"
+      ],
+      "language": "1045",
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "github",
+      "owner": "Piotr-Pie",
+      "repo": "ostoja"
+    }
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "homepage": "https://github.com/Piotr-Pie/ostoja",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Piotr-Pie/ostoja.git"
+  }
+}

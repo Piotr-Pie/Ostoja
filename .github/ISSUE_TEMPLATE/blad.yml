@@ -1,0 +1,8 @@
+name: Błąd
+description: Coś nie działa tak, jak powinno
+labels: [błąd]
+body:
+  - { type: textarea, id: co, attributes: { label: "Co się stało?", description: Napisz też, co miało się stać. }, validations: { required: true } }
+  - { type: textarea, id: kroki, attributes: { label: "Jak to powtórzyć?", placeholder: "1. Otwieram…\n2. Klikam…" }, validations: { required: true } }
+  - { type: input, id: strona, attributes: { label: Adres strony, description: "Tylko jeśli błąd dotyczy konkretnej strony." } }
+  - { type: input, id: wersja, attributes: { label: Wersja Ostoi i Windows, placeholder: "0.1.0, Windows 11" }, validations: { required: true } }
