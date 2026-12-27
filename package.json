@@ -28,7 +28,7 @@
     "start": "electron .",
     "biblioteki": "node skrypty/biblioteki.js",
     "listy": "node skrypty/pobierz-listy.js",
-    "przygotuj": "npm run biblioteki && npm run listy",
+    "przygotuj": "install-electron && npm run biblioteki && npm run listy",
     "test": "node --test test/jednostki.js",
     "test:okno": "test/uruchom.sh ochrona && test/uruchom.sh funkcje && test/uruchom.sh dokumenty && test/uruchom.sh dzwiek && test/uruchom.sh kodeki && test/uruchom.sh start",
     "instalator": "npm run biblioteki && node skrypty/pobierz-listy.js --wydanie && electron-builder --win nsis --x64 --publish never"
