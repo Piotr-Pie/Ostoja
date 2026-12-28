@@ -1,0 +1,8 @@
+{
+  "manifest_version": 2,
+  "name": "Ostoja: film w okienku",
+  "version": "1.0",
+  "browser_specific_settings": { "gecko": { "id": "pomoc@ostoja" } },
+  "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons"],
+  "content_scripts": [{ "matches": ["http://*/*", "https://*/*"], "js": ["film.js"], "css": ["film.css"], "run_at": "document_start" }]
+}

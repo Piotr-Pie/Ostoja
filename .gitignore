@@ -6,3 +6,11 @@ biblioteki/
 zasoby/chmura.json
 *.log
 postep.txt
+android/app/src/main/assets/listy/
+android/app/src/main/assets/ublock.xpi
+android/.gradle/
+android/build/
+android/app/build/
+android/proba/wynik/
+*.keystore
+*.jks

@@ -1,0 +1,13 @@
+html[data-ostoja-okno], html[data-ostoja-okno] body { overflow: hidden !important; background: #000 !important; }
+html[data-ostoja-okno] body *:not([data-ostoja-film]) { visibility: hidden !important; }
+html[data-ostoja-okno] [data-ostoja-film="droga"] {
+  transform: none !important; filter: none !important; backdrop-filter: none !important; perspective: none !important;
+  contain: none !important; container-type: normal !important; will-change: auto !important; overflow: visible !important;
+  clip-path: none !important; mask: none !important; opacity: 1 !important; animation: none !important; transition: none !important;
+}
+html[data-ostoja-okno] video[data-ostoja-film="film"] {
+  position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important;
+  max-width: none !important; max-height: none !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important;
+  object-fit: contain !important; transform: none !important; visibility: visible !important; opacity: 1 !important;
+  z-index: 2147483647 !important; background: #000 !important;
+}

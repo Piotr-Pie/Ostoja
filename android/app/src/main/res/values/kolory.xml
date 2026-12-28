@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tlo">#F6F4EE</color>
+    <color name="pole">#FFFFFF</color>
+    <color name="tekst">#20261F</color>
+    <color name="opis">#5C6659</color>
+    <color name="akcent">#1C6B57</color>
+    <color name="ostrzezenie">#B3261E</color>
+    <color name="ikona">#1C6B57</color>
+</resources>
