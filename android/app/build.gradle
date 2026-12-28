@@ -21,6 +21,7 @@ android {
     lint { abortOnError = true; checkReleaseBuilds = false }
 }
 dependencies {
+    implementation 'androidx.annotation:annotation-experimental:1.6.0'
     telefonImplementation "org.mozilla.geckoview:geckoview-arm64-v8a:$gecko"
     emulatorImplementation "org.mozilla.geckoview:geckoview-x86_64:$gecko"
 }

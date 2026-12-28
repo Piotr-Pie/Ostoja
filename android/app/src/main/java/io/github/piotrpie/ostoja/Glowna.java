@@ -55,6 +55,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
+import androidx.annotation.OptIn;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -74,6 +75,7 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 import org.mozilla.geckoview.AllowOrDeny;
+import org.mozilla.geckoview.ExperimentalGeckoViewApi;
 import org.mozilla.geckoview.GeckoPreferenceController;
 import org.mozilla.geckoview.GeckoResult;
 import org.mozilla.geckoview.GeckoRuntime;
@@ -140,9 +142,12 @@ public final class Glowna extends Activity {
         naStart = zIntencji(getIntent());
         silnik = Ostoja.silnik(this);
         silnik.setDelegate(this::finishAndRemoveTask);
-        GeckoPreferenceController.setGeckoPref("dom.security.https_first", true, GeckoPreferenceController.PREF_BRANCH_USER);
+        najpierwHttps();
         przygotujDodatki();
     }
+
+    @OptIn(markerClass = ExperimentalGeckoViewApi.class)
+    private static void najpierwHttps() { GeckoPreferenceController.setGeckoPref("dom.security.https_first", true, GeckoPreferenceController.PREF_BRANCH_USER); }
 
     private void przygotujDodatki() {
         WebExtensionController w = silnik.getWebExtensionController();
@@ -287,10 +292,13 @@ public final class Glowna extends Activity {
         bKarty.setTextSize(11); bKarty.setTextColor(getColor(R.color.tekst)); bKarty.setGravity(Gravity.CENTER);
         bKarty.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         fk.addView(bKarty, new FrameLayout.LayoutParams(-1, -1));
-        pasek.addView(fk);
+        pasek.addView(fk, new LinearLayout.LayoutParams(dp(46), dp(48)));
         pasek.addView(przycisk(R.drawable.menu, "Menu", (v) -> pokazMenu()));
         korzen.addView(pasek);
         setContentView(korzen);
+        boolean noc = (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        getWindow().setStatusBarColor(getColor(R.color.tlo)); getWindow().setNavigationBarColor(getColor(R.color.tlo));
+        getWindow().getDecorView().setSystemUiVisibility(noc ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
 
         korzen.setOnApplyWindowInsetsListener((v, w) -> {
             boolean pelny = akt != null && akt.pelnyEkran || isInPictureInPictureMode();
@@ -327,7 +335,8 @@ public final class Glowna extends Activity {
         if (akt == null) return;
         if (!adres.hasFocus()) adres.setText(akt.wewnetrzna() ? "" : Adres.krotki(akt.url));
         boolean w = akt.wewnetrzna();
-        zamek.setVisibility(w ? View.INVISIBLE : View.VISIBLE);
+        zamek.setVisibility(w ? View.GONE : View.VISIBLE);
+        adres.setPadding(w ? dp(16) : dp(4), 0, dp(12), 0);
         zamek.setImageResource(akt.szyfrowana ? R.drawable.zamek : R.drawable.uwaga);
         zamek.setContentDescription(akt.szyfrowana ? "Połączenie szyfrowane" : "Połączenie bez szyfrowania");
         bOkienko.setVisibility(akt.film ? View.VISIBLE : View.GONE);
@@ -372,6 +381,7 @@ public final class Glowna extends Activity {
     }
 
     void otworz(String url) {
+        if (akt != null && akt.sesja != null && akt.url.startsWith(NOWA)) { if (url != null) laduj(akt, url); return; } // pusta strona już czeka
         Karta k = nowa();
         utworzSesje(k);
         k.sesja.open(silnik);
