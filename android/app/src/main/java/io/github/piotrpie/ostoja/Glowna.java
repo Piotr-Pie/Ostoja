@@ -373,7 +373,7 @@ public final class Glowna extends Activity {
 
     private void utworzSesje(Karta k) {
         k.sesja = new GeckoSession(new GeckoSessionSettings.Builder()
-            .useTrackingProtection(true)
+            .useTrackingProtection(ubo == null || ubo.metaData.enabled)
             .userAgentMode(k.komputer ? GeckoSessionSettings.USER_AGENT_MODE_DESKTOP : GeckoSessionSettings.USER_AGENT_MODE_MOBILE)
             .viewportMode(k.komputer ? GeckoSessionSettings.VIEWPORT_MODE_DESKTOP : GeckoSessionSettings.VIEWPORT_MODE_MOBILE)
             .build());
@@ -896,7 +896,12 @@ public final class Glowna extends Activity {
         }
         if (ubo != null) przelacznik(l, "Blokada reklam", "Także na YouTube", ubo.metaData.enabled, (tak) -> {
             WebExtensionController w = silnik.getWebExtensionController();
-            (tak ? w.enable(ubo, WebExtensionController.EnableSource.USER) : w.disable(ubo, WebExtensionController.EnableSource.USER)).accept((e) -> { ubo = e; if (strona && k.sesja != null) k.sesja.reload(); }, (e) -> komunikat("Nie udało się zmienić"));
+            (tak ? w.enable(ubo, WebExtensionController.EnableSource.USER) : w.disable(ubo, WebExtensionController.EnableSource.USER)).accept((e) -> {
+                ubo = e;
+                // Silnik ma drugą, własną blokadę śledzenia: wyłączamy i włączamy obie razem.
+                for (Karta x : karty) if (x.sesja != null) x.sesja.getSettings().setUseTrackingProtection(tak);
+                if (strona && k.sesja != null) k.sesja.reload(GeckoSession.LOAD_FLAGS_BYPASS_CACHE);
+            }, (e) -> komunikat("Nie udało się zmienić"));
         });
         przelacznik(l, "Film w okienku", "Gdy wychodzisz z Ostoi, film gra dalej na wierzchu", ust.getBoolean("okienko", true), (tak) -> ust.edit().putBoolean("okienko", tak).apply());
         wiersz(l, "Wyczyść dane", "Historia, ciasteczka i zalogowania", () -> { d.dismiss(); wyczysc(); });

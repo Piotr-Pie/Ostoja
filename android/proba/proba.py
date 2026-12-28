@@ -10,9 +10,9 @@ stan, bledy, nr = {}, [], [0]
 FILM = '''<!doctype html><meta name=viewport content="width=device-width"><title>Film</title><style>body{margin:0;font:18px sans-serif}.o{transform:translateZ(0);overflow:hidden;contain:content;margin:60px 0 0;background:#ccc}video{width:100%;display:block}</style>
 <h1>Tytuł strony</h1><div class=o><div class=o><video src=film.mp4 autoplay muted loop playsinline></video></div></div><p>Opis filmu</p>
 <script>const v=document.querySelector('video');setInterval(()=>{const r=v.getBoundingClientRect();fetch('/stan',{method:'POST',body:JSON.stringify({film:{czas:v.currentTime,gra:!v.paused,x:r.x,y:r.y,w:r.width,h:r.height,ow:innerWidth,oh:innerHeight,widac:document.visibilityState}})})},300)</script>'''
-REKL = '''<!doctype html><meta name=viewport content="width=device-width"><title>Reklamy</title><h1>Strona z reklamami</h1><script>
+REKL = '''<!doctype html><meta name=viewport content="width=device-width"><title>Reklamy</title><h1>Strona z reklamami</h1><div id=AD_300>Ramka reklamowa</div><script>
 const t=(n,u)=>new Promise(k=>{const s=document.createElement('script');s.src=u;s.onload=()=>k([n,'wczytany']);s.onerror=()=>k([n,'zablokowany']);document.head.append(s)});
-Promise.all([t('taboola','https://cdn.taboola.com/libtrc/unip/1/tfa.js'),t('criteo','https://static.criteo.net/js/ld/ld.js'),t('outbrain','https://widgets.outbrain.com/outbrain.js'),t('zwykly','/zwykly.js')]).then(w=>fetch('/stan',{method:'POST',body:JSON.stringify({reklamy:Object.fromEntries(w)})}))</script>'''
+Promise.all([t('taboola','https://cdn.taboola.com/libtrc/unip/1/tfa.js'),t('criteo','https://static.criteo.net/js/ld/ld.js'),t('outbrain','https://widgets.outbrain.com/outbrain.js'),t('regula','/js/flyad.js'),t('zwykly','/zwykly.js')]).then(async w=>{await new Promise(k=>setTimeout(k,700));w.push(['ramka',getComputedStyle(document.getElementById('AD_300')).display==='none'?'zablokowany':'wczytany']);fetch('/stan',{method:'POST',body:JSON.stringify({reklamy:Object.fromEntries(w)})})})</script>'''
 RESZTA = '''<!doctype html><meta name=viewport content="width=device-width"><title>Różne</title><style>*{font-size:26px}a,select,button{display:block;margin:26px 10px}</style>
 <a href=plik.zip>Pobierz archiwum</a><select id=s onchange="fetch('/stan',{method:'POST',body:JSON.stringify({wybor:this.value})})"><option value=a>Pierwsza</option><option value=b>Druga pozycja</option></select>
 <a href=druga.html target=_blank>Nowe okno</a><script>setTimeout(()=>{const w=open('druga.html');fetch('/stan',{method:'POST',body:JSON.stringify({okienko:!!w})})},500)</script>'''
@@ -37,7 +37,7 @@ class Serwer(http.server.BaseHTTPRequestHandler):
         elif p == '/reklamy.html': self.daj(REKL)
         elif p == '/reszta.html': self.daj(RESZTA)
         elif p == '/druga.html': self.daj('<!doctype html><meta name=viewport content="width=device-width"><title>Druga</title><h1>Druga strona</h1>')
-        elif p == '/zwykly.js': self.daj('1', 'text/javascript')
+        elif p in ('/zwykly.js', '/js/flyad.js'): self.daj('1', 'text/javascript', Cache_Control='no-store')
         elif p == '/plik.zip': self.daj(b'PK' + b'\0' * 5000, 'application/zip', Content_Disposition='attachment; filename="archiwum.zip"')
         else: self.send_error(404)
     def do_POST(self):
@@ -80,7 +80,7 @@ def ok(n, f):
 
 def start():
     sh(f'am start -W -n {OKNO}'); widac('Szukaj lub wpisz adres', 60); widac('YouTube', 30); r = widac('Otwarte strony'); stan['przycisk'] = ((r[0] + r[2]) // 2 - (r[2] - r[0]), (r[1] + r[3]) // 2); zdjecie('nowa-strona')
-BLOK = {'taboola': 'zablokowany', 'criteo': 'zablokowany', 'outbrain': 'zablokowany', 'zwykly': 'wczytany'}
+BLOK = {'taboola': 'zablokowany', 'criteo': 'zablokowany', 'outbrain': 'zablokowany', 'regula': 'zablokowany', 'ramka': 'zablokowany', 'zwykly': 'wczytany'}
 def wynikReklam(): return az(lambda: stan.get('reklamy'), 'wynik reklam', 40)
 def odswiez(): stan.pop('reklamy', None); klik('Menu'); klik('Odśwież'); return wynikReklam()
 def reklamyStart():
