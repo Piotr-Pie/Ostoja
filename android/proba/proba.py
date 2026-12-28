@@ -12,7 +12,7 @@ FILM = '''<!doctype html><meta name=viewport content="width=device-width"><title
 <script>const v=document.querySelector('video');setInterval(()=>{const r=v.getBoundingClientRect();fetch('/stan',{method:'POST',body:JSON.stringify({film:{czas:v.currentTime,gra:!v.paused,x:r.x,y:r.y,w:r.width,h:r.height,ow:innerWidth,oh:innerHeight,widac:document.visibilityState}})})},300)</script>'''
 REKL = '''<!doctype html><meta name=viewport content="width=device-width"><title>Reklamy</title><h1>Strona z reklamami</h1><script>
 const t=(n,u)=>new Promise(k=>{const s=document.createElement('script');s.src=u;s.onload=()=>k([n,'wczytany']);s.onerror=()=>k([n,'zablokowany']);document.head.append(s)});
-Promise.all([t('reklama','https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'),t('sledzenie','https://www.googletagmanager.com/gtag/js?id=G-1'),t('zwykly','/zwykly.js')]).then(w=>fetch('/stan',{method:'POST',body:JSON.stringify({reklamy:Object.fromEntries(w)})}))</script>'''
+Promise.all([t('taboola','https://cdn.taboola.com/libtrc/unip/1/tfa.js'),t('criteo','https://static.criteo.net/js/ld/ld.js'),t('outbrain','https://widgets.outbrain.com/outbrain.js'),t('zwykly','/zwykly.js')]).then(w=>fetch('/stan',{method:'POST',body:JSON.stringify({reklamy:Object.fromEntries(w)})}))</script>'''
 RESZTA = '''<!doctype html><meta name=viewport content="width=device-width"><title>Różne</title><style>*{font-size:26px}a,select,button{display:block;margin:26px 10px}</style>
 <a href=plik.zip>Pobierz archiwum</a><select id=s onchange="fetch('/stan',{method:'POST',body:JSON.stringify({wybor:this.value})})"><option value=a>Pierwsza</option><option value=b>Druga pozycja</option></select>
 <a href=druga.html target=_blank>Nowe okno</a><script>setTimeout(()=>{const w=open('druga.html');fetch('/stan',{method:'POST',body:JSON.stringify({okienko:!!w})})},500)</script>'''
@@ -80,14 +80,20 @@ def ok(n, f):
 
 def start():
     sh(f'am start -W -n {OKNO}'); widac('Szukaj lub wpisz adres', 60); widac('YouTube', 30); r = widac('Otwarte strony'); stan['przycisk'] = ((r[0] + r[2]) // 2 - (r[2] - r[0]), (r[1] + r[3]) // 2); zdjecie('nowa-strona')
+BLOK = {'taboola': 'zablokowany', 'criteo': 'zablokowany', 'outbrain': 'zablokowany', 'zwykly': 'wczytany'}
+def wynikReklam(): return az(lambda: stan.get('reklamy'), 'wynik reklam', 40)
+def odswiez(): stan.pop('reklamy', None); klik('Menu'); klik('Odśwież'); return wynikReklam()
 def reklamyStart():
     # Zaraz po instalacji blokada wczytuje listy; mierzymy, ile to trwa.
-    a = time.time()
-    while time.time() - a < 90:
-        stan.pop('reklamy', None); otworz(S + f'reklamy.html?{time.time()}'); r = az(lambda: stan.get('reklamy'), 'wynik reklam', 40)
-        if r['reklama'] == 'zablokowany': return f'po {time.time() - a:.0f} s'
-        time.sleep(2)
-    raise AssertionError('reklamy przechodzą po 90 s')
+    a = time.time(); stan.pop('reklamy', None); otworz(S + 'reklamy.html'); r = wynikReklam(); pierwszy = r
+    while r != BLOK:
+        assert time.time() - a < 90, f'reklamy przechodzą po 90 s: {r}'
+        r = odswiez()
+    return f'po {time.time() - a:.0f} s, pierwszy wynik: {pierwszy}'
+def przelacznik():
+    # Bez blokady te same skrypty muszą się wczytać, inaczej próba niczego nie dowodzi.
+    stan.pop('reklamy', None); klik('Menu'); klik('Blokada reklam'); r = wynikReklam(); sh('input keyevent BACK'); assert set(r.values()) == {'wczytany'}, r
+    stan.pop('reklamy', None); klik('Menu'); klik('Blokada reklam'); wynikReklam(); sh('input keyevent BACK'); az(lambda: odswiez() == BLOK, 'blokada po włączeniu', 60)
 def kolory():
     # Ile różnych kolorów widać w małym okienku: czarny prostokąt ma jeden.
     d = sh('dumpsys activity activities'); m = re.search(r'mBounds=Rect\((\d+), (\d+) - (\d+), (\d+)\)[^\n]*pinned|pinned[^\n]*?mBounds=Rect\((\d+), (\d+) - (\d+), (\d+)\)', d)
@@ -103,9 +109,7 @@ def obraz():
         if k[-1] >= 5: return k
         time.sleep(1)
     zdjecie('czarne'); sh('input keyevent 0'); raise AssertionError(f'okienko jest puste, liczba kolorów: {k}, film: {film()}')
-def reklamy():
-    stan.pop('reklamy', None); otworz(S + f'reklamy.html?{time.time()}'); az(lambda: stan.get('reklamy'), 'wynik reklam', 40)
-    r = stan['reklamy']; assert r == {'reklama': 'zablokowany', 'sledzenie': r['sledzenie'], 'zwykly': 'wczytany'}, r; return r
+def reklamy(): stan.pop('reklamy', None); otworz(S + 'reklamy.html'); r = wynikReklam(); assert r == BLOK, r
 def filmStrona():
     otworz(S + 'film.html'); az(lambda: film().get('gra') and film()['czas'] > .5, 'film gra'); time.sleep(1); zdjecie('film'); stan['przed'] = dict(film())
 def doOkienka():
@@ -144,7 +148,7 @@ if __name__ == '__main__':
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=25:d=20', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-movflags', '+faststart', os.path.join(W, 'film.mp4')], check=True)
     threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 8123), Serwer).serve_forever, daemon=True).start()
     print(adb('install', '-r', '-g', sys.argv[1], limit=240)); adb('logcat', '-c')
-    ok('start i strona główna', start); ok('blokada reklam po instalacji', reklamyStart); ok('film na stronie', filmStrona); ok('film w okienku', doOkienka); ok('powrót z okienka', zOkienka)
+    ok('start i strona główna', start); ok('blokada reklam po instalacji', reklamyStart); ok('przełącznik reklam', przelacznik); ok('film na stronie', filmStrona); ok('film w okienku', doOkienka); ok('powrót z okienka', zOkienka)
     ok('okienko po wyjściu', dom); ok('niebezpieczna strona', oszustwo); ok('wyskakujące okienka', okienka); ok('lista wyboru', lista); ok('pobieranie', pobranie)
     ok('nowe okno i lista stron', noweOkno); ok('menu', menu); ok('powrót po zamknięciu i reklamy od razu', powrot); ok('tryb ciemny', ciemny); ok('wpisanie adresu', wpisanie); ok('YouTube (podgląd)', youtube); ok('bez awarii', awarie)
     open(os.path.join(W, 'dziennik.txt'), 'w').write(adb('logcat', '-d', '-t', '4000'))

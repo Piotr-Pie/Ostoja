@@ -424,6 +424,12 @@ public final class Glowna extends Activity {
         odswiezPasek();
     }
 
+    private void zamknijWszystkie() {
+        widok.releaseSession(); akt = null;
+        for (Karta k : karty) uspij(k);
+        karty.clear();
+    }
+
     private void laduj(Karta k, String u) { k.sesja.loadUri(u); }
     private void idz(String u) { if (akt == null) naStart = u; else laduj(akt, u); }
     private void doDomu() { if (akt != null) { schowajKlawiature(); laduj(akt, nowaKarta()); } }
@@ -913,7 +919,9 @@ public final class Glowna extends Activity {
         n.setOnClickListener((v) -> { d.dismiss(); otworz(null); });
         LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2); p.setMargins(dp(4), dp(10), dp(4), 0);
         l.addView(n, p);
+        if (karty.size() > 2) wiersz(l, "Zamknij wszystkie", null, () -> { d.dismiss(); zamknijWszystkie(); otworz(null); });
         d.show();
+        if (l.getParent() instanceof ScrollView s) s.post(() -> s.fullScroll(View.FOCUS_DOWN)); // najnowsze strony są na dole
     }
 
     private List<String[]> zakladki() {
@@ -975,8 +983,7 @@ public final class Glowna extends Activity {
 
     private void wyczysc() {
         pytanie("Usunąć historię, ciasteczka i zalogowania?\n\nOtwarte strony się zamkną. Zakładki zostaną.", "Usuń", () -> {
-            for (Karta k : new ArrayList<>(karty)) { if (k == akt) { widok.releaseSession(); akt = null; } uspij(k); }
-            karty.clear();
+            zamknijWszystkie();
             silnik.getStorageController().clearData(StorageController.ClearFlags.ALL).accept((x) -> { otworz(null); zapiszKarty(); komunikat("Wyczyszczono"); }, (x) -> { otworz(null); komunikat("Nie udało się wyczyścić wszystkiego"); });
         }, () -> { });
     }
