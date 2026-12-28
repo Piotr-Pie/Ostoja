@@ -144,11 +144,16 @@ def youtube():
     otworz('https://m.youtube.com/watch?v=aqz-KE-bpKQ'); time.sleep(20); zdjecie('youtube'); return [a for a, _, _ in ekran() if a][:12]
 def awarie():
     t = adb('logcat', '-d', '-b', 'crash'); assert PAK not in t, t[-1500:]
+    t = [x for x in adb('logcat', '-d', '-b', 'system,main').splitlines() if 'ANR in ' + PAK in x]; assert not t, t[:3]
 
 if __name__ == '__main__':
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=25:d=20', '-pix_fmt', 'yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-movflags', '+faststart', os.path.join(W, 'film.mp4')], check=True)
     threading.Thread(target=http.server.ThreadingHTTPServer(('0.0.0.0', 8123), Serwer).serve_forever, daemon=True).start()
     print(adb('install', '-r', '-g', sys.argv[1], limit=240)); adb('logcat', '-c')
+    # Świeży wirtualny telefon bywa zajęty i zasłania ekran komunikatem o własnym programie startowym.
+    # Awarie Ostoi i tak wykrywa ostatni test, który czyta dziennik.
+    sh('settings put global hide_error_dialogs 1'); sh('input keyevent HOME'); time.sleep(15)
+    if znajdz("isn't responding"): klik('Wait')
     ok('start i strona główna', start); ok('blokada reklam po instalacji', reklamyStart); ok('przełącznik reklam', przelacznik); ok('film na stronie', filmStrona); ok('film w okienku', doOkienka); ok('powrót z okienka', zOkienka)
     ok('okienko po wyjściu', dom); ok('niebezpieczna strona', oszustwo); ok('wyskakujące okienka', okienka); ok('lista wyboru', lista); ok('pobieranie', pobranie)
     ok('nowe okno i lista stron', noweOkno); ok('menu', menu); ok('powrót po zamknięciu i reklamy od razu', powrot); ok('tryb ciemny', ciemny); ok('wpisanie adresu', wpisanie); ok('YouTube (podgląd)', youtube); ok('bez awarii', awarie)
