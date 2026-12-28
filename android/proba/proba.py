@@ -12,7 +12,7 @@ FILM = '''<!doctype html><meta name=viewport content="width=device-width"><title
 <script>const v=document.querySelector('video');setInterval(()=>{const r=v.getBoundingClientRect();fetch('/stan',{method:'POST',body:JSON.stringify({film:{czas:v.currentTime,gra:!v.paused,x:r.x,y:r.y,w:r.width,h:r.height,ow:innerWidth,oh:innerHeight,widac:document.visibilityState}})})},300)</script>'''
 REKL = '''<!doctype html><meta name=viewport content="width=device-width"><title>Reklamy</title><h1>Strona z reklamami</h1><div id=AD_300>Ramka reklamowa</div><script>
 const t=(n,u)=>new Promise(k=>{const s=document.createElement('script');s.src=u;s.onload=()=>k([n,'wczytany']);s.onerror=()=>k([n,'zablokowany']);document.head.append(s)});
-Promise.all([t('taboola','https://cdn.taboola.com/libtrc/unip/1/tfa.js'),t('criteo','https://static.criteo.net/js/ld/ld.js'),t('outbrain','https://widgets.outbrain.com/outbrain.js'),t('regula','/js/flyad.js'),t('zwykly','/zwykly.js')]).then(async w=>{await new Promise(k=>setTimeout(k,700));w.push(['ramka',getComputedStyle(document.getElementById('AD_300')).display==='none'?'zablokowany':'wczytany']);fetch('/stan',{method:'POST',body:JSON.stringify({reklamy:Object.fromEntries(w)})})})</script>'''
+Promise.all([t('taboola','https://cdn.taboola.com/libtrc/unip/1/tfa.js'),t('criteo','https://static.criteo.net/js/ld/ld.js'),t('regula','/js/flyad.js'),t('zwykly','/zwykly.js')]).then(async w=>{await new Promise(k=>setTimeout(k,700));w.push(['ramka',getComputedStyle(document.getElementById('AD_300')).display==='none'?'zablokowany':'wczytany']);fetch('/stan',{method:'POST',body:JSON.stringify({reklamy:Object.fromEntries(w)})})})</script>'''
 RESZTA = '''<!doctype html><meta name=viewport content="width=device-width"><title>Różne</title><style>*{font-size:26px}a,select,button{display:block;margin:26px 10px}</style>
 <a href=plik.zip>Pobierz archiwum</a><select id=s onchange="fetch('/stan',{method:'POST',body:JSON.stringify({wybor:this.value})})"><option value=a>Pierwsza</option><option value=b>Druga pozycja</option></select>
 <a href=druga.html target=_blank>Nowe okno</a><script>setTimeout(()=>{const w=open('druga.html');fetch('/stan',{method:'POST',body:JSON.stringify({okienko:!!w})})},500)</script>'''
@@ -80,7 +80,8 @@ def ok(n, f):
 
 def start():
     sh(f'am start -W -n {OKNO}'); widac('Szukaj lub wpisz adres', 60); widac('YouTube', 30); r = widac('Otwarte strony'); stan['przycisk'] = ((r[0] + r[2]) // 2 - (r[2] - r[0]), (r[1] + r[3]) // 2); zdjecie('nowa-strona')
-BLOK = {'taboola': 'zablokowany', 'criteo': 'zablokowany', 'outbrain': 'zablokowany', 'regula': 'zablokowany', 'ramka': 'zablokowany', 'zwykly': 'wczytany'}
+# Bez skryptów, za które uBlock podstawia atrapy (Google, Outbrain): one zawsze się wczytują.
+BLOK = {'taboola': 'zablokowany', 'criteo': 'zablokowany', 'regula': 'zablokowany', 'ramka': 'zablokowany', 'zwykly': 'wczytany'}
 def wynikReklam(): return az(lambda: stan.get('reklamy'), 'wynik reklam', 40)
 def odswiez(): stan.pop('reklamy', None); klik('Menu'); klik('Odśwież'); return wynikReklam()
 def reklamyStart():
